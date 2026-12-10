@@ -442,6 +442,14 @@ class SkkEngine : IBus.Engine {
         if (context.candidates.page_visible &&
             lookup_modifiers == 0 &&
             process_lookup_table_key_event (keyval, keycode)) {
+            // Selecting a candidate with a label key (a, s, d, ...)
+            // produces output immediately, so commit it now rather
+            // than leaving it until the next key event.
+            var output = context.poll_output ();
+            if (output.length > 0) {
+                var text = new IBus.Text.from_string (output);
+                commit_text (text);
+            }
             return true;
         }
 
